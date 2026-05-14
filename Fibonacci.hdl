@@ -1,0 +1,27 @@
+//Fibonacci Number Generator
+//Given two initial numbers f0 and f1, the sequence will be generated
+
+CHIP Fibonacci {
+	IN f0[16], enable1, msel, enable2, enable3, f1[16];
+	OUT out[16];
+
+	PARTS:
+	
+    // Add previous two numbers
+    Add16(a=r1, b=r2, out=sum);
+
+    // Initial value 0 or next value
+    Mux16(a=false, b=r2, sel=msel, out=in1);
+
+    // Initial value 1 or next sum
+    Inc16(in=false, out=one);
+    Mux16(a=one, b=sum, sel=msel, out=in2);
+
+    // Registers
+    Register(in=in1, load=enable1, out=r1);
+    Register(in=in2, load=enable2, out=r2);
+    Register(in=sum, load=enable3, out=out);
+
+	
+
+}

@@ -1,0 +1,35 @@
+// This file is part of the materials accompanying the book 
+// "The Elements of Computing Systems" by Nisan and Schocken, 
+// MIT Press. Book site: www.idc.ac.il/tecs
+
+
+/**
+ * Memory of 512 registers, each 16 bit-wide. Out holds the value
+ * stored at the memory location specified by address. If load==1, then 
+ * the in value is loaded into the memory location specified by address 
+ * (the loaded value will be emitted to out from the next time step onward).
+ */
+
+CHIP RAM512 {
+    IN in[16], load, address[9];
+    OUT out[16];
+
+    PARTS:
+    
+	DMux(in=load,sel=address[8],a=ram0to3,b=ram4to7);
+	DMux4Way(in=ram0to3,sel=address[6..7],a=ram0,b=ram1,c=ram2,d=ram3);
+	DMux4Way(in=ram4to7,sel=address[6..7],a=ram4,b=ram5,c=ram6,d=ram7);
+	
+	RAM64(in=in,load=ram0,address=address[0..5],out=ram0out);
+	RAM64(in=in,load=ram1,address=address[0..5],out=ram1out);
+	RAM64(in=in,load=ram2,address=address[0..5],out=ram2out);
+	RAM64(in=in,load=ram3,address=address[0..5],out=ram3out);
+	RAM64(in=in,load=ram4,address=address[0..5],out=ram4out);
+	RAM64(in=in,load=ram5,address=address[0..5],out=ram5out);
+	RAM64(in=in,load=ram6,address=address[0..5],out=ram6out);
+	RAM64(in=in,load=ram7,address=address[0..5],out=ram7out);
+	
+	Mux4Way16(a=ram0out,b=ram1out,c=ram2out,d=ram3out,sel=address[6..7],out=last4);
+	Mux4Way16(a=ram4out,b=ram5out,c=ram6out,d=ram7out,sel=address[6..7],out=first4);
+	Mux16(a=last4,b=first4,sel=address[8],out=out);
+}
